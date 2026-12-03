@@ -1,0 +1,271 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PTC-API (Docs)",
+    "description": "OpenAPI 스펙 (폴더: user, profile, space, space-verification, talent-verification, event, search, deliberation, trust, terms, payment, notification, badge, did, cs-inquiry, provider-management, report-block)",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/spaces/{id}/rules/history": {
+      "get": {
+        "tags": [
+          "space"
+        ],
+        "summary": "[공간] 공간 규칙 변경 이력 조회",
+        "description": "공간 규칙의 감사 이력과 누적 버전 이력을 최신순으로 조회합니다. version/change_type/parent_revision_id가 있는 행은 정책 적용 후 생성된 규칙 버전이며, 기존 감사 이력은 해당 값이 null입니다.",
+        "operationId": "get_space_rule_histories_api_spaces__id__rules_history_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "title": "Authorization"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpaceRuleSetHistoryListResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-summary-kr": "[공간] 공간 규칙 변경 이력 조회",
+        "x-admin-only": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "SpaceRuleSetHistoryListResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SpaceRuleSetHistoryResponse"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total_count": {
+            "type": "integer",
+            "title": "Total Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "SpaceRuleSetHistoryListResponse",
+        "description": "공간 규칙 변경 이력 목록 응답."
+      },
+      "SpaceRuleSetHistoryResponse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "space_rule_set_id": {
+            "type": "integer",
+            "title": "Space Rule Set Id"
+          },
+          "before": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before"
+          },
+          "after": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "major_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Major Version",
+            "description": "버전 이력의 major 값. 기존 감사 이력은 null"
+          },
+          "minor_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minor Version",
+            "description": "버전 이력의 minor 값. 기존 감사 이력은 null"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version",
+            "description": "표시용 누적 버전. 예: v2.1"
+          },
+          "parent_revision_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Revision Id",
+            "description": "직전 버전 이력 ID"
+          },
+          "change_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Type",
+            "description": "INITIAL | LIGHT_DELIBERATION | SYSTEM_REVIEW | OWNER_EDIT"
+          },
+          "created_by_user_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By User Id",
+            "description": "변경 또는 승인 주체 사용자 ID"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "space_rule_set_id"
+        ],
+        "title": "SpaceRuleSetHistoryResponse",
+        "description": "공간 규칙 변경 이력 응답."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "space",
+      "description": "공간 등록(스텝별)·검색·상세 조회·규칙 저장·삭제"
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "로컬 (서버 실행 후 선택)"
+    }
+  ]
+}

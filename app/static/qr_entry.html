@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>__BRAND_NAME_KO__ 체크인 안내</title>
+  __SMART_APP_BANNER__
+  <style>
+    * { box-sizing:border-box } [hidden] { display:none!important }
+    body { margin:0;color:#16181d;background:#f6f7f9;font-family:system-ui,-apple-system,sans-serif;word-break:keep-all;line-height:1.6 }
+    header { height:72px;padding:8px 32px;background:white;border-bottom:1px solid #e4e7ec }
+    .logo { width:56px;height:56px;object-fit:contain }
+    main { min-height:calc(100svh - 72px);display:flex;align-items:center;justify-content:center;padding:40px 20px }
+    .card { width:520px;max-width:100%;background:white;border:1px solid #e4e7ec;border-radius:24px;padding:40px;display:flex;flex-direction:column;gap:24px }
+    .icon { width:88px;height:88px;border-radius:26px;background:#eef1fd;display:flex;align-items:center;justify-content:center }
+    h1 { margin:0 0 12px;font-size:26px;line-height:1.4;letter-spacing:-.5px }
+    p { margin:0;color:#4f5562 } #status { font-size:15px }
+    .steps { margin:0;padding:20px 20px 20px 40px;background:#f6f7f9;border-radius:16px;color:#4f5562 }
+    .steps li+li { margin-top:10px }
+    .actions { display:flex;flex-direction:column;gap:10px }
+    .btn { min-height:54px;border:1px solid #d5d9e0;border-radius:14px;padding:13px 16px;text-align:center;text-decoration:none;color:#16181d;font-weight:600 }
+    .primary { background:#3048d6;color:white;border-color:#3048d6 }
+    a:focus-visible { outline:3px solid #3048d6;outline-offset:3px }
+    a[aria-disabled="true"] { color:#5b6270;background:#eef0f4;border-color:#eef0f4;pointer-events:none }
+    .stores { display:flex;gap:10px } .stores a { flex:1 }
+    .note { font-size:13px;color:#5b6270 } .dev-note { padding:12px;background:#fff6de;border-radius:12px;font-size:13px;color:#665023 }
+    .desktop { text-align:center;align-items:center } .desktop .actions { width:100%;max-width:280px } .desktop .stores { width:100% }
+    @media(max-width:600px) { body { background:white } header { border:0;padding:16px 24px;height:88px } main { min-height:calc(100svh - 88px);padding:20px 24px 32px;align-items:flex-start } .card { padding:0;border:0;border-radius:0;gap:24px } h1 { font-size:26px } }
+  </style>
+</head>
+<body>
+<header>__LOGO_IMG__</header>
+<main><section class="card" id="card" aria-labelledby="title">
+  <div class="icon" aria-hidden="true"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#3048d6" stroke-width="1.6"><rect x="6" y="2" width="12" height="20" rx="2.5"></rect><path d="M10 18h4"></path></svg></div>
+  <div><h1 id="title">__BRAND_NAME_KO__ 앱에서 체크인할 수 있어요</h1><p id="description">앱을 설치한 뒤 QR 코드를 다시 스캔해주세요.</p></div>
+  <ol class="steps" id="steps"><li>__BRAND_NAME_KO__ 앱 설치 또는 업데이트</li><li>로그인 또는 회원가입</li><li>기본 카메라 또는 앱의 QR 체크인으로 다시 스캔</li></ol>
+  <p id="status" role="status">앱 설치 여부를 확인할 수 없다면 앱 열기 또는 설치를 선택해주세요.</p>
+  <p class="dev-note" id="dev-notice" hidden>DEV 테스트 안내: 담당자가 배포한 DEV 앱을 사용해주세요. 아래 스토어 링크는 운영 앱 설치용입니다.</p>
+  <div class="actions">
+    <a class="btn primary" id="install-app" href="__ANDROID_STORE_URL__" rel="noreferrer noopener" hidden>앱 설치·업데이트</a>
+    <a class="btn" id="open-app" aria-disabled="true">이미 설치했다면 앱에서 열고 체크인하기</a>
+    <div class="stores" id="stores"><a class="btn" id="ios-store" href="__IOS_STORE_URL__" rel="noreferrer noopener">App Store</a><a class="btn" id="android-store" href="__ANDROID_STORE_URL__" rel="noreferrer noopener">Google Play</a></div>
+  </div>
+  <p class="note" id="rescan">설치와 로그인을 완료한 뒤, 현장 QR을 다시 스캔해주세요.</p>
+  <p class="note">체크인을 지원하는 최신 앱을 이용해주세요. 앱이 홈으로 열리면 업데이트한 뒤 QR을 다시 스캔해주세요.</p>
+</section></main>
+<script>
+(() => {
+  const appLink = __APP_LINK_JSON__;
+  const isDev = __IS_DEV_JSON__;
+  const brandName = __BRAND_NAME_KO_JSON__;
+  const appScheme = __APP_SCHEME_JSON__;
+  const androidPackage = __ANDROID_PACKAGE_JSON__;
+  const fragment = new URLSearchParams(location.hash.slice(1));
+  const tokens = fragment.getAll('qr_token');
+  const token = tokens.length === 1 ? tokens[0] : '';
+  history.replaceState(null, '', location.pathname);
+  const el = id => document.getElementById(id);
+  const ua = navigator.userAgent || '';
+  const android = /Android/i.test(ua);
+  const ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const mobile = android || ios;
+  el('dev-notice').hidden = !isDev;
+  if (!mobile) {
+    el('card').classList.add('desktop');
+    el('title').textContent = '모바일에서 QR 코드를 스캔해주세요';
+    el('description').textContent = '체크인은 ' + brandName + ' 앱에서 진행합니다. 휴대폰 기본 카메라 또는 앱의 QR 체크인으로 모임 제안자의 QR을 스캔해주세요.';
+    el('status').hidden = el('steps').hidden = el('open-app').hidden = true;
+    el('rescan').textContent = '휴대폰에 앱을 설치하고 로그인한 뒤, 모임 QR을 다시 스캔해주세요.';
+    return;
+  }
+  el('install-app').href = el(android ? 'android-store' : 'ios-store').href;
+  el('install-app').hidden = false;
+  el('stores').hidden = true;
+  if (!window.isSecureContext) {
+    el('status').textContent = '보안 연결이 필요합니다. HTTPS 주소의 QR을 다시 스캔해주세요.';
+    return;
+  }
+  if (!appLink || !/^[A-Za-z0-9_-]{16,120}$/.test(token)) {
+    el('status').textContent = 'QR 정보가 없거나 올바르지 않습니다. 모임 제안자의 최신 QR을 다시 스캔해주세요.';
+    return;
+  }
+  const target = new URL(appLink);
+  target.hash = new URLSearchParams({qr_token:token}).toString();
+  if (android) {
+    const fallback = el('android-store').href;
+    el('open-app').href = 'intent://entry/check-in?' + new URLSearchParams({qr_token:token}).toString() + '#Intent;scheme=' + appScheme + ';package=' + androidPackage + ';S.browser_fallback_url=' + encodeURIComponent(fallback) + ';end';
+  } else {
+    el('open-app').href = target.href;
+    el('status').textContent = '앱 열기로 이어지지 않으면 Safari 상단 앱 배너 또는 설치 버튼을 이용한 뒤 QR을 다시 스캔해주세요.';
+  }
+  el('open-app').rel = 'noreferrer noopener';
+  el('open-app').removeAttribute('aria-disabled');
+  if (android) el('status').textContent = '앱에서 로그인·회원정보 확인 후 체크인이 진행됩니다. 앱을 열 수 없으면 Google Play로 이동합니다. 설치·업데이트 후 QR을 다시 스캔해주세요.';
+})();
+</script>
+</body>
+</html>
